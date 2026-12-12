@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Web drawer</title>
+  <link rel="stylesheet" href="glass.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: transparent; overflow: hidden; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #f4f4f5; font-size: 12px; user-select: none; }
+    #wrap { position: absolute; inset: 0; background: #0b0b12; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); overflow: hidden; animation: drop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes drop { from { transform: translateY(-14px) scale(0.97); opacity: 0; } }
+    header { position: absolute; top: 0; left: 0; right: 0; height: 44px; z-index: 1; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); display: flex; align-items: center; gap: 6px; padding: 0 10px; -webkit-app-region: drag; }
+    button { -webkit-app-region: no-drag; font: inherit; color: inherit; background: none; border: none; border-radius: 9px; height: 30px; min-width: 30px; display: inline-grid; place-items: center; }
+    button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.09); }
+    button:disabled { opacity: 0.35; }
+    svg { width: 16px; height: 16px; }
+    #sites { display: flex; gap: 4px; overflow: hidden; flex: 1; }
+    .site { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; color: #a1a1aa; white-space: nowrap; max-width: 160px; }
+    .site img { width: 14px; height: 14px; border-radius: 3px; }
+    .site span { overflow: hidden; text-overflow: ellipsis; }
+    .site.on { background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.12)); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+    .site { color: rgba(255, 255, 255, 0.78); }
+    #empty { z-index: 1; color: rgba(255, 255, 255, 0.8); }
+    #title { color: #8b8b94; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(52, 211, 153, 0.3); border-top-color: #34d399; animation: spin 0.8s linear infinite; display: none; }
+    .spin.on { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #empty { position: absolute; inset: 44px 8px 8px; display: none; place-items: center; text-align: center; color: #8b8b94; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div class="aurora"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+    <header>
+      <button id="back" title="Back"></button>
+      <button id="fwd" title="Forward"></button>
+      <button id="reload" title="Reload"></button>
+      <div id="sites"></div>
+      <span class="spin" id="spin"></span>
+      <span id="title"></span>
+      <button id="ext" title="Open in your browser"></button>
+      <button id="close" title="Close (Esc · Ctrl+Alt+W)"></button>
+    </header>
+    <div id="empty">No sites pinned yet.<br />Add some in the island's <b>Web</b> tab.</div>
+  </div>
+  <script src="glass.js"></script>
+  <script src="webdrawer.js"></script>
+</body>
+</html>

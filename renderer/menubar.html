@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Menu bar</title>
+  <link rel="stylesheet" href="glass.css" />
+  <style>
+    :root { --accent: #34d399; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; background: transparent; user-select: none; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-size: 13px; color: #f4f4f5; }
+    #bar { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 8px; gap: 2px; overflow: hidden;
+      background: rgba(20, 20, 30, 0.30); border-bottom: 1px solid rgba(255, 255, 255, 0.18); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+      animation: down 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+    #bar > *:not(.wallglass):not(.veil) { position: relative; z-index: 1; }
+    #bar .wallglass { filter: blur(20px) saturate(1.6) brightness(0.8); }
+    #bar .veil { background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.15)); }
+    @keyframes down { from { transform: translateY(-100%); } }
+    button { font: inherit; color: inherit; background: none; border: none; height: 22px; padding: 0 9px; border-radius: 5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    button:hover, button.open { background: rgba(255, 255, 255, 0.14); }
+    svg { width: 15px; height: 15px; display: block; }
+    #logo svg { width: 16px; height: 16px; }
+    #app { font-weight: 700; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+    .gap { flex: 1; }
+    /* keep the area under the notch empty */
+    #notchGap { width: 300px; flex: none; }
+    body.no-island #notchGap { display: none; }
+    #media { max-width: 220px; color: #d4d4d8; font-size: 12px; }
+    #media span { overflow: hidden; text-overflow: ellipsis; }
+    #media .eq { display: flex; gap: 1.5px; align-items: flex-end; height: 11px; }
+    #media .eq i { width: 2px; background: var(--accent); border-radius: 1px; animation: eq 0.9s ease-in-out infinite; }
+    #media .eq i:nth-child(2) { animation-delay: -0.3s; } #media .eq i:nth-child(3) { animation-delay: -0.6s; }
+    @keyframes eq { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+    .off { opacity: 0.45; }
+    #batt { font-size: 12px; font-variant-numeric: tabular-nums; }
+    #clock { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div id="bar">
+    <div class="wallglass" id="wall"></div><div class="veil"></div>
+    <button id="logo" title="System menu"></button>
+    <button id="app" title="App menu">Desktop</button>
+    <button id="window">Window</button>
+    <div class="gap"></div>
+    <div id="notchGap"></div>
+    <div class="gap"></div>
+    <button id="media" class="hidden" title="Now playing"></button>
+    <button id="batt" title="Battery"></button>
+    <button id="wifi" title="Wi-Fi"></button>
+    <button id="bt" title="Bluetooth"></button>
+    <button id="sound" title="Sound"></button>
+    <button id="search" title="Search"></button>
+    <button id="control" title="Control Center (Notcher)"></button>
+    <button id="clock" title="Calendar"></button>
+  </div>
+  <script src="glass.js"></script>
+  <script src="menubar.js"></script>
+</body>
+</html>

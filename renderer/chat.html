@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Stream chat</title>
+  <link rel="stylesheet" href="glass.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: transparent; overflow: hidden; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #f4f4f5; }
+    #wrap { position: absolute; inset: 0; background: rgba(24, 24, 36, 0.45); border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.26); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); display: flex; flex-direction: column; overflow: hidden; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); }
+    #wrap > *:not(.wallglass):not(.veil):not(#more) { position: relative; z-index: 1; }
+    #wrap .wallglass { filter: blur(24px) saturate(1.5) brightness(0.7); }
+    .m { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 10px; padding: 4px 8px; }
+    header { border-bottom-color: rgba(255, 255, 255, 0.16) !important; }
+    #more { z-index: 2; }
+    header { -webkit-app-region: drag; display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; font-size: 12px; font-weight: 600; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    header .grow { flex: 1; }
+    header button { -webkit-app-region: no-drag; background: rgba(255, 255, 255, 0.08); border: none; color: #d4d4d8; border-radius: 7px; padding: 3px 8px; font: inherit; font-weight: 500; cursor: pointer; }
+    header button:hover { background: rgba(255, 255, 255, 0.16); }
+    .rec { color: #f87171; font-variant-numeric: tabular-nums; }
+    .dots { display: flex; gap: 5px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #3f3f46; }
+    .dot.twitch.on { background: #a970ff; }
+    .dot.youtube.on { background: #ff4e45; }
+    #list { flex: 1; overflow-y: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; line-height: 1.4; user-select: text; }
+    .m { word-break: break-word; animation: in 0.2s ease; }
+    @keyframes in { from { opacity: 0; transform: translateY(4px); } }
+    .s { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .s.twitch { background: #a970ff; } .s.youtube { background: #ff4e45; }
+    .u { font-weight: 700; margin-right: 5px; }
+    .badge { font-size: 9.5px; font-weight: 700; padding: 0 4px; border-radius: 4px; margin-right: 4px; background: #34d399; color: #04110b; vertical-align: 1px; }
+    .empty { color: #8b8b94; font-size: 12px; text-align: center; margin-top: 30px; }
+    #more { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: #34d399; color: #04110b; border: none; border-radius: 999px; padding: 4px 12px; font: 600 12px "Segoe UI", sans-serif; cursor: pointer; display: none; }
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div class="wallglass" id="wall"></div><div class="veil"></div>
+    <header>
+      <span class="dots"><span class="dot twitch" id="dTw" title="Twitch"></span><span class="dot youtube" id="dYt" title="YouTube"></span></span>
+      <span>Chat</span>
+      <span class="rec" id="rec"></span>
+      <span class="grow"></span>
+      <button id="clear" title="Clear">Clear</button>
+      <button id="close" title="Close (Ctrl+Alt+C)">✕</button>
+    </header>
+    <div id="list"><div class="empty">Waiting for messages… set up Twitch or YouTube in the island's Stream tab.</div></div>
+    <button id="more">New messages ↓</button>
+  </div>
+  <script src="glass.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>

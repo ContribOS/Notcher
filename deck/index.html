@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Notcher Deck</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="stylesheet" href="deck.css" />
+</head>
+<body>
+  <div id="status" class="status"><span id="statusText">Connecting…</span></div>
+
+  <main>
+    <section class="pane on" data-pane="pad">
+      <div id="pad"><div class="pad-hint">1 finger: move · tap: click<br />2 fingers: scroll · 2-finger tap: right click<br />double-tap and hold: drag</div></div>
+      <div class="pad-buttons">
+        <button data-btn="l">Left</button>
+        <button data-btn="m">Middle</button>
+        <button data-btn="r">Right</button>
+      </div>
+      <label class="sens">Speed <input type="range" id="sens" min="0.6" max="4" step="0.1" value="1.8" /></label>
+    </section>
+
+    <section class="pane" data-pane="keys">
+      <div class="type-row">
+        <input id="typeText" placeholder="Type on your PC…" autocomplete="off" autocapitalize="off" />
+        <button id="typeSend">Send</button>
+      </div>
+      <div class="present">
+        <button data-key="left" class="big">‹ Prev</button>
+        <button data-key="right" class="big">Next ›</button>
+      </div>
+      <div class="keys">
+        <button data-key="esc">Esc</button><button data-key="tab">Tab</button><button data-key="up">↑</button><button data-key="bksp">⌫</button>
+        <button data-key="home">Home</button><button data-key="left">←</button><button data-key="down">↓</button><button data-key="right">→</button>
+        <button data-key="space" class="wide">Space</button><button data-key="enter" class="wide">Enter</button>
+        <button data-key="alt-tab">Alt+Tab</button><button data-key="win-d">Desktop</button><button data-key="ctrl-c">Copy</button><button data-key="ctrl-v">Paste</button>
+        <button data-key="ctrl-z">Undo</button><button data-key="f5">F5</button><button data-key="shift-f5">Shift+F5</button><button data-key="f11">F11</button>
+        <button data-key="pgup">PgUp</button><button data-key="pgdn">PgDn</button><button data-key="del">Del</button><button data-key="alt-f4">Alt+F4</button>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="media">
+      <div class="art" id="art"></div>
+      <div class="title" id="mTitle">Nothing playing</div>
+      <div class="artist" id="mArtist"></div>
+      <div class="mbtns">
+        <button data-media="prev">⏮</button>
+        <button data-media="toggle" class="play" id="playBtn">▶</button>
+        <button data-media="next">⏭</button>
+      </div>
+      <div class="vol">
+        <button id="muteBtn">🔊</button>
+        <input type="range" id="vol" min="0" max="100" value="50" />
+        <span id="volVal">–</span>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="modes">
+      <div class="modeseg"><button data-mode="games" class="on">Games</button><button data-mode="slides">Slides</button><button data-mode="movies">Movies</button></div>
+      <div class="mode" data-m="games">
+        <div class="gamepad">
+          <div class="dpad">
+            <button data-hold="w" class="u">W</button><button data-hold="a" class="l">A</button><button data-hold="s" class="d">S</button><button data-hold="d" class="r">D</button>
+          </div>
+          <div class="actions">
+            <button data-hold="space" class="big">Jump</button>
+            <button data-hold="shift">Shift</button><button data-hold="ctrl">Ctrl</button>
+            <button data-hold="e">E</button><button data-hold="r">R</button><button data-hold="q">Q</button>
+          </div>
+        </div>
+        <div class="row4"><button data-hold="1">1</button><button data-hold="2">2</button><button data-hold="3">3</button><button data-hold="4">4</button></div>
+        <div class="row4"><button data-key="tab">Tab</button><button data-key="esc">Esc</button><button data-hold="enter">Enter</button><button data-key="alt-tab">Alt+Tab</button></div>
+      </div>
+      <div class="mode hidden" data-m="slides">
+        <div class="slides-big"><button data-key="left">‹ Previous</button><button data-key="right">Next ›</button></div>
+        <div class="row4"><button data-key="f5">Start</button><button data-key="shift-f5">From here</button><button data-key="b">Black</button><button data-key="esc">End</button></div>
+      </div>
+      <div class="mode hidden" data-m="movies">
+        <div class="movie-main"><button data-key="left">⏪ 10s</button><button data-media="toggle" class="play">⏯</button><button data-key="right">10s ⏩</button></div>
+        <div class="row4"><button data-key="vol-down">Vol −</button><button data-key="m">Mute</button><button data-key="vol-up">Vol +</button><button data-key="f">Fullscreen</button></div>
+        <div class="row4"><button data-key="c">Subtitles</button><button data-key="space">Space</button><button data-key="up">↑</button><button data-key="down">↓</button></div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="apps">
+      <div class="apps" id="apps"><div class="empty">Pin apps on the PC (island → Phone tab) to launch them from here.</div></div>
+    </section>
+  </main>
+
+  <nav>
+    <button data-tab="pad" class="on">Trackpad</button>
+    <button data-tab="keys">Keys</button>
+    <button data-tab="media">Media</button>
+    <button data-tab="modes">Modes</button>
+    <button data-tab="apps">Apps</button>
+  </nav>
+  <script src="deck.js"></script>
+</body>
+</html>

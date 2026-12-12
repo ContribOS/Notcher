@@ -1,0 +1,225 @@
+:root {
+  --bg: #050506; --hover: rgba(255, 255, 255, 0.08); --active: rgba(255, 255, 255, 0.13);
+  --text: #f4f4f5; --muted: #8b8b94; --accent: #34d399;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --bar-h: 52px;
+  --icon: 26px; --cell: 44px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: transparent; color: var(--text); font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-size: 12px; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: none; cursor: default; }
+.hidden { display: none !important; }
+
+/* ---------------------------------------------------------------- bar shell */
+#bar {
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  height: var(--bar-h); display: flex; align-items: center; gap: 4px; padding: 0 10px;
+  background: var(--bg);
+  transition: height 0.35s var(--spring), padding 0.35s var(--spring), border-radius 0.35s var(--spring), box-shadow 0.3s, transform 0.35s var(--spring);
+}
+#apps, #running { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 100%; padding-bottom: 5px; }
+#running:empty, #apps:empty { display: none; }
+.dock-only { display: none !important; }
+
+/* Notch: hangs from the bottom edge, rounded top corners, lifts and glows on hover */
+body.notch #bar { border-radius: 22px 22px 0 0; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.07); animation: rise 0.6s var(--spring); }
+body.notch #bar:hover { height: calc(var(--bar-h) + 4px); padding: 0 14px; box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(255, 255, 255, 0.1); }
+@keyframes rise { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
+/* Full: classic edge-to-edge bar */
+body.full #bar { left: 0; right: 0; transform: none; border-radius: 0; background: #0c0c0e; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+body.full #apps { flex: 1; justify-content: center; }
+body.notch.hide-down #bar { transform: translate(-50%, 110%); transition: transform 0.3s ease-in; }
+body.full.hide-down #bar { transform: translateY(110%); }
+
+/* ---------------------------------------------------------------- Dock (macOS style) */
+body.dock { --icon: 46px; --cell: 56px; --bar-h: 66px; }
+body.dock .classic, body.dock .sep.classic { display: none !important; }
+body.dock .dock-only { display: grid !important; }
+body.dock .sep.dock-only { display: block !important; }
+body.dock #bar {
+  bottom: 6px; padding: 0 8px; gap: 2px; border-radius: 20px;
+  background: rgba(38, 38, 44, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(30px) saturate(180%);
+  animation: dockIn 0.6s var(--spring);
+}
+body.dock.glass #bar { background-color: rgba(30, 30, 36, 0.35); background-size: cover; }
+@keyframes dockIn { from { transform: translate(-50%, 140%); } }
+body.dock #apps, body.dock #running { padding-bottom: 7px; gap: 4px; }
+body.dock .sep { height: 44px; background: rgba(255, 255, 255, 0.2); margin: 0 6px; }
+body.dock .app { border-radius: 14px; }
+body.dock .app:hover { background: transparent; }
+body.dock .app img, body.dock .app .ph { filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35)); }
+body.dock .app .ph { border-radius: 12px; font-size: 20px; background: linear-gradient(160deg, #3f3f46, #27272a); }
+body.dock .app .dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); bottom: -3px; transform: translateX(-50%) scale(0); }
+body.dock .app.running .dot { transform: translateX(-50%) scale(1); }
+body.dock #indicator { display: none; }
+body.dock .tray .btn { height: 44px; }
+body.dock .tray .clock { font-size: 11.5px; }
+body.dock.menubar .tray, body.dock.menubar .tray-sep { display: none !important; }
+body.dock.hide-down #bar { transform: translate(-50%, 150%); transition: transform 0.35s cubic-bezier(0.5, 0, 0.75, 0); }
+/* auto-hide: slides off until the mouse reaches the screen edge */
+body.dock.autohide:not(.reveal) #bar { transform: translate(-50%, 150%); transition: transform 0.35s cubic-bezier(0.5, 0, 0.75, 0); }
+body.dock.autohide.reveal #bar { transition: transform 0.4s var(--spring); }
+
+/* vertical dock (left / right edge) */
+body.dock.vertical #bar { flex-direction: column; height: auto; width: var(--bar-h); bottom: auto; top: 50%; padding: 8px 0; }
+body.dock.vertical.left #bar { left: 6px; transform: translateY(-50%); }
+body.dock.vertical.right #bar { left: auto; right: 6px; transform: translateY(-50%); }
+body.dock.vertical #apps, body.dock.vertical #running { flex-direction: column; height: auto; width: 100%; align-items: flex-start; padding: 0 0 0 7px; }
+body.dock.vertical.right #apps, body.dock.vertical.right #running { align-items: flex-end; padding: 0 7px 0 0; }
+body.dock.vertical .sep { width: 44px; height: 1px; margin: 6px 0; }
+body.dock.vertical .tray { flex-direction: column; }
+body.dock.vertical .app .dot { bottom: 50%; left: -2px; transform: translateY(50%) scale(0); }
+body.dock.vertical.right .app .dot { left: auto; right: -2px; }
+body.dock.vertical .app.running .dot { transform: translateY(50%) scale(1); }
+body.dock.vertical.left .app { transform-origin: 0% 50%; }
+body.dock.vertical.right .app { transform-origin: 100% 50%; }
+body.dock.vertical.left.autohide:not(.reveal) #bar { transform: translate(-150%, -50%); }
+body.dock.vertical.right.autohide:not(.reveal) #bar { transform: translate(150%, -50%); }
+
+.group { display: flex; align-items: center; gap: 2px; }
+.sep { width: 1px; height: 24px; background: rgba(255, 255, 255, 0.1); margin: 0 4px; flex: none; }
+.btn { height: 40px; min-width: 40px; border-radius: 12px; display: grid; place-items: center; padding: 0 8px; transition: background 0.15s, transform 0.25s var(--spring); }
+.btn:hover { background: var(--hover); }
+.btn:active { transform: scale(0.9); }
+.btn svg { width: 20px; height: 20px; }
+#start svg { width: 22px; height: 22px; color: var(--accent); transition: transform 0.4s var(--spring); }
+#start:hover svg { transform: rotate(90deg) scale(1.08); }
+#island svg { transition: transform 0.4s var(--spring); }
+#island:hover svg { transform: scaleX(1.25); }
+#peek svg { transition: transform 0.3s var(--spring); }
+#peek:hover svg { transform: translateY(-2px); }
+
+/* ---------------------------------------------------------------- apps: magnification */
+.app {
+  position: relative; width: var(--cell); height: calc(var(--cell) - 2px); border-radius: 12px; display: grid; place-items: center; flex: none;
+  transform-origin: 50% 100%;
+  transition: transform 0.2s var(--spring), background 0.15s, margin 0.2s var(--spring), opacity 0.25s;
+  animation: pop-in 0.45s var(--spring);
+}
+.app:hover { background: var(--hover); }
+.app img, .app .ph { width: var(--icon); height: var(--icon); pointer-events: none; transition: transform 0.15s; }
+.app svg.sym { width: calc(var(--icon) * 0.9); height: calc(var(--icon) * 0.9); pointer-events: none; }
+.app .ph { border-radius: 7px; background: #2a2a30; display: grid; place-items: center; font-weight: 700; }
+.app:active img, .app:active svg.sym { transform: scale(0.85); filter: brightness(0.7); }
+.app .count { position: absolute; top: 2px; right: 3px; font-size: 9px; color: var(--muted); }
+.app .dot { position: absolute; bottom: 1px; left: 50%; width: 5px; height: 3px; border-radius: 2px; background: var(--muted); transform: translateX(-50%) scaleX(0); transition: transform 0.3s var(--spring); }
+.app.running .dot { transform: translateX(-50%) scaleX(1); }
+.app.leaving { animation: pop-out 0.25s ease-in forwards; }
+.app.launching img, .app.launching .ph { animation: bounce 0.7s var(--spring) infinite; }
+body.dock .app.launching img, body.dock .app.launching .ph { animation: dockBounce 0.9s cubic-bezier(0.3, 0, 0.3, 1) infinite; }
+.app.attention { animation: wiggle 0.5s ease-in-out 3; }
+@keyframes pop-in { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes pop-out { to { transform: scale(0.2); opacity: 0; width: 0; margin: 0; } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px); } 60% { transform: translateY(-12px); } }
+@keyframes dockBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+@keyframes wiggle { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+
+#indicator {
+  position: absolute; bottom: 1px; height: 3px; width: 18px; border-radius: 2px; background: var(--accent);
+  box-shadow: 0 0 8px var(--accent); opacity: 0; z-index: 1;
+  transition: left 0.4s var(--spring), width 0.4s var(--spring), opacity 0.2s;
+}
+
+#label {
+  position: absolute; bottom: calc(var(--bar-h) + 14px); padding: 5px 10px; border-radius: 9px; background: rgba(20, 20, 24, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.1); font-size: 12px; white-space: nowrap; max-width: 360px; overflow: hidden; text-overflow: ellipsis;
+  opacity: 0; transform: translate(-50%, 6px) scale(0.92); pointer-events: none; transition: opacity 0.15s, transform 0.25s var(--spring);
+}
+#label.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+body.dock #label { bottom: calc(var(--bar-h) + 40px); background: rgba(40, 40, 46, 0.92); border-radius: 7px; }
+body.dock.vertical #label { bottom: auto; }
+
+/* ---------------------------------------------------------------- tray + clock */
+.sys #sys { display: flex; align-items: center; gap: 8px; }
+.sys svg { width: 16px; height: 16px; }
+.clock { white-space: nowrap; text-align: right; line-height: 1.25; font-variant-numeric: tabular-nums; padding: 0 10px; }
+.clock div:last-child { color: var(--muted); font-size: 11px; }
+#desktop { width: 6px; height: 30px; border-radius: 3px; margin-left: 4px; background: rgba(255, 255, 255, 0.08); transition: background 0.15s, height 0.25s var(--spring); }
+#desktop:hover { background: var(--accent); height: 36px; }
+body.full #desktop { width: 8px; height: 100%; border-radius: 0; background: none; border-left: 1px solid rgba(255, 255, 255, 0.12); }
+
+/* ---------------------------------------------------------------- Downloads stack */
+#stack {
+  position: absolute; bottom: calc(var(--bar-h) + 18px); width: 420px; max-height: 340px; padding: 12px; border-radius: 18px;
+  background: rgba(30, 30, 36, 0.92); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  transform-origin: 50% 100%; animation: stackIn 0.35s var(--spring); display: flex; flex-direction: column; gap: 8px;
+}
+@keyframes stackIn { from { transform: translateX(-50%) scale(0.6) translateY(40px); opacity: 0; } }
+#stack { transform: translateX(-50%); }
+.stack-head { display: flex; justify-content: space-between; align-items: center; }
+.stack-head button { background: rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 3px 10px; font-size: 11.5px; }
+.stack-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; overflow-y: auto; }
+.stack-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; font-size: 11px; text-align: center; animation: pop-in 0.35s var(--spring) backwards; }
+.stack-item:hover { background: rgba(255, 255, 255, 0.1); }
+.stack-item img { width: 40px; height: 40px; object-fit: contain; }
+.stack-item span { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stack-empty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 20px 0; }
+
+/* ---------------------------------------------------------------- glass backdrop (Dock): your wallpaper, blurred, lined up behind it */
+.barbg { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: 0; display: none; pointer-events: none; }
+#bar > *:not(.barbg) { position: relative; z-index: 1; }
+#bar > #indicator { position: absolute; }
+body.dock .barbg { display: block; }
+body.dock .barbg .wallglass { filter: blur(22px) saturate(1.7) brightness(1.05); }
+body.dock .barbg .veil { background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08) 55%, rgba(0, 0, 0, 0.10)); }
+body.dock #bar {
+  background: rgba(40, 40, 52, 0.35); backdrop-filter: none;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+body.dock .sep { background: rgba(255, 255, 255, 0.35); }
+body.dock .app .dot { background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, 0.9); }
+body.dock #label { background: rgba(40, 40, 52, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+body.dock #stack { background: rgba(36, 36, 50, 0.78); backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255, 255, 255, 0.26); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 18px 44px rgba(0, 0, 0, 0.45); }
+body.dock .tray, body.dock .clock { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); }
+
+/* ================================================================ liquid dock */
+#liquid { position: absolute !important; inset: 0; z-index: 0 !important; pointer-events: none; border-radius: inherit; display: none; }
+body.dock #liquid { display: block; }
+#liquid .drop { position: absolute; left: 0; top: 50%; opacity: 0; transition: opacity 0.35s ease; will-change: transform, width, height; }
+/* the hover drop: a lens of brighter glass under the icon */
+#liquid #drop { border-radius: 18px;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.10) 60%, rgba(255, 255, 255, 0.04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(255, 255, 255, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 6px 16px rgba(0, 0, 0, 0.18);
+  }
+#liquid #drop.on { opacity: 1; }
+/* the active app pill: pours from app to app */
+#liquid #actDrop { top: auto; bottom: 2px; border-radius: 4px; background: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.85), 0 0 18px var(--accent); }
+body.dock.vertical #liquid #actDrop { bottom: auto; top: 0; left: 2px; }
+body.dock.vertical.right #liquid #actDrop { left: auto; right: 2px; }
+#liquid #actDrop.on { opacity: 1; }
+body.dock.vertical #liquid #drop { left: 50%; top: 0; }
+/* the running dots stay, the active one hides under the pill */
+/* glass shine that follows the cursor */
+body.dock #bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; opacity: 0; transition: opacity 0.4s;
+  background: radial-gradient(180px 90px at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.22), transparent 70%); mix-blend-mode: soft-light; }
+body.dock #bar:hover::after { opacity: 1; }
+/* liquid rim: a slowly flowing highlight around the glass edge */
+body.dock #bar::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: 2; padding: 1px;
+  background: conic-gradient(from var(--rim, 0deg), rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0.05) 60%, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.05));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.8; transition: opacity 0.4s; }
+body.dock #bar:hover::before { animation: rimFlow 9s linear infinite; opacity: 1; }
+@property --rim { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes rimFlow { to { --rim: 360deg; } }
+/* jelly click */
+.jelly { animation: jelly 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) !important; }
+@keyframes jelly { 0% { transform: scale(1, 1); } 25% { transform: scale(1.18, 0.82); } 45% { transform: scale(0.9, 1.12); } 65% { transform: scale(1.05, 0.95); } 100% { transform: scale(1, 1); } }
+/* icons: real logos fill the cell nicely */
+body.dock .app img { width: var(--icon); height: var(--icon); object-fit: contain; image-rendering: -webkit-optimize-contrast; }
+
+/* ================================================================ dock tray: readable on light wallpapers */
+body.dock .tray { gap: 2px; padding-right: 4px; }
+body.dock .tray .btn { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+body.dock .tray .btn svg { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45)); }
+body.dock .tray .clock { font-size: 12.5px; font-weight: 600; line-height: 1.25; padding: 0 10px; text-align: right; }
+body.dock .tray .clock #date { font-weight: 500; opacity: 0.85; }
+body.dock #sys { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; }
+body.dock.glass #bar { background-color: rgba(24, 24, 30, 0.42); }
+/* tray text sits on its own darker glass capsule so it stays readable on bright wallpapers */
+body.dock .tray { background: rgba(0, 0, 0, 0.32); border-radius: 14px; margin: 0 2px 0 4px; padding: 0 4px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10); }
+body.dock .tray .btn, body.dock .tray .clock, body.dock #sys, body.dock #time, body.dock #date { color: #fff !important; opacity: 1 !important; }
+
+#liquid .drop { contain: strict; }

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Notcher Taskbar</title>
+  <link rel="stylesheet" href="glass.css" />
+  <link rel="stylesheet" href="taskbar.css" />
+</head>
+<body class="notch">
+  <div id="bar">
+    <div class="barbg"><div class="wallglass" id="wall"></div><div class="veil"></div></div>
+    <div id="indicator"></div>
+    <div class="group left classic">
+      <button class="btn" id="start" title="Start"></button>
+      <button class="btn" id="search" title="Search"></button>
+      <button class="btn" id="taskview" title="Task view"></button>
+      <button class="btn" id="island" title="Open Notcher"></button>
+    </div>
+    <div class="sep classic"></div>
+    <!-- Dock (macOS style): Launchpad = Start menu -->
+    <button class="app fixed dock-only" id="launchpad" data-label="Start"></button>
+    <div id="apps"></div>
+    <div class="sep" id="sepRunning"></div>
+    <div id="running"></div>
+    <div class="sep dock-only"></div>
+    <button class="app fixed dock-only" id="stackBtn" data-label="Downloads"></button>
+    <button class="app fixed dock-only" id="trash" data-label="Recycle Bin"></button>
+    <div class="sep tray-sep"></div>
+    <div class="group right tray">
+      <button class="btn" id="peek" title="Tray icons (shows the Windows taskbar for 10 s)"></button>
+      <button class="btn sys" id="quick" title="Wi-Fi, sound, battery"><span id="sys"></span></button>
+      <button class="btn clock" id="clock" title="Notifications and calendar"><div id="time"></div><div id="date"></div></button>
+      <button id="desktop" class="classic" title="Show desktop"></button>
+    </div>
+  </div>
+  <div id="label"></div>
+  <div id="stack" class="hidden">
+    <div class="stack-head"><b>Downloads</b><button id="stackOpen">Open in Explorer</button></div>
+    <div class="stack-grid" id="stackGrid"></div>
+  </div>
+  <script src="glass.js"></script>
+  <script src="taskbar.js"></script>
+</body>
+</html>

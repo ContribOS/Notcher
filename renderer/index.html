@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: file:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Notcher</title>
+  <link rel="stylesheet" href="glass.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="glass" data-style="notch">
+  <svg width="0" height="0" style="position:absolute">
+    <filter id="refract" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="38" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+  <div id="island" class="collapsed">
+    <div class="glassbg" id="glassBg"></div>
+    <div class="aurora" id="aurora"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+    <div class="glow"></div>
+
+    <!-- ===== collapsed pill ===== -->
+    <div id="pill" class="layer">
+      <div class="pill-left" id="pillLeft"></div>
+      <div class="pill-center" id="pillCenter"></div>
+      <div class="pill-right" id="pillRight"></div>
+    </div>
+
+    <!-- ===== toast (brief alerts) ===== -->
+    <div id="toast" class="layer">
+      <div class="toast-icon" id="toastIcon"></div>
+      <div class="toast-text">
+        <div class="toast-title" id="toastTitle"></div>
+        <div class="toast-sub" id="toastSub"></div>
+      </div>
+      <div class="toast-actions" id="toastActions"></div>
+    </div>
+
+    <!-- ===== expanded panel ===== -->
+    <div id="panel" class="layer">
+      <header class="topbar">
+        <nav id="tabs">
+          <button data-tab="home" title="Home"><i data-i="home"></i></button>
+          <button data-tab="clipboard" title="Clipboard (Ctrl+Alt+V)"><i data-i="clip"></i></button>
+          <button data-tab="shelf" title="File shelf"><i data-i="tray"></i></button>
+          <button data-tab="reminders" title="Reminders &amp; timer"><i data-i="timer"></i></button>
+          <button data-tab="calendar" title="Calendar"><i data-i="calendar"></i></button>
+          <button data-tab="controls" title="Quick controls"><i data-i="sliders"></i></button>
+          <button data-tab="calls" title="Calls"><i data-i="headphones"></i><span class="tab-dot red" id="callsDot"></span></button>
+          <button data-tab="launcher" title="Apps"><i data-i="grid"></i></button>
+          <button data-tab="focus" title="Focus"><i data-i="focus"></i><span class="tab-dot" id="focusDot"></span></button>
+          <button data-tab="agents" title="AI agents"><i data-i="bot"></i><span class="tab-dot" id="agentsDot"></span></button>
+          <button data-tab="deck" title="Phone deck"><i data-i="phone"></i></button>
+          <button data-tab="stream" title="Stream chat &amp; OBS"><i data-i="broadcast"></i><span class="tab-dot red" id="streamDot"></span></button>
+          <button data-tab="web" title="Web drawer (Ctrl+Alt+W)"><i data-i="globe"></i></button>
+          <button data-tab="desktop" title="Desktop: widgets, live wallpaper, taskbar"><i data-i="desktop"></i></button>
+          <button data-tab="settings" title="Settings"><i data-i="gear"></i></button>
+        </nav>
+        <div class="topbar-right">
+          <span id="topCall" class="chip ok hidden"></span>
+          <span id="topRec" class="chip danger hidden"></span>
+          <span id="topMic" class="chip danger hidden"><i data-i="micoff"></i>Mic off</span>
+          <span id="topTimer" class="chip hidden"></span>
+          <span id="topBattery" class="muted"></span>
+          <span id="topClock"></span>
+          <button id="paletteBtn" class="bell" title="Style"><i data-i="palette"></i></button>
+          <button id="bellBtn" class="bell" title="Notifications"><i data-i="bell"></i><span id="bellCount" class="hidden"></span></button>
+        </div>
+      </header>
+      <div class="palette-panel hidden" id="palettePanel">
+        <div class="pp-row"><span>Theme</span><div class="seg wrap" id="ppTheme"><button data-v="glass">Glass</button><button data-v="acrylic">Acrylic</button><button data-v="candy">Candy glass</button><button data-v="liquid">Liquid</button><button data-v="rose">Rosé</button><button data-v="lavender">Lavender</button><button data-v="peach">Peach</button><button data-v="sakura">Sakura</button><button data-v="black">Black</button><button data-v="pureblack">Pure black</button><button data-v="purewhite">Pure white</button><button data-v="graphite">Graphite</button><button data-v="midnight">Midnight</button></div></div>
+        <div class="pp-row"><span>Colour</span><div class="tints" id="ppTint">
+          <button data-v="auto" title="From album art & time of day" class="auto">Auto</button>
+          <button data-v="rose" title="Rose" style="--c1:#fb7185;--c2:#f472b6;--c3:#c084fc"></button>
+          <button data-v="peach" title="Peach" style="--c1:#fdba74;--c2:#fb7185;--c3:#f472b6"></button>
+          <button data-v="mint" title="Mint" style="--c1:#6ee7b7;--c2:#5eead4;--c3:#93c5fd"></button>
+          <button data-v="lavender" title="Lavender" style="--c1:#c4b5fd;--c2:#a5b4fc;--c3:#f0abfc"></button>
+          <button data-v="ocean" title="Ocean" style="--c1:#38bdf8;--c2:#22d3ee;--c3:#818cf8"></button>
+          <button data-v="sand" title="Sand" style="--c1:#fcd34d;--c2:#fdba74;--c3:#a8a29e"></button>
+          <button data-v="mono" title="Mono" style="--c1:#a1a1aa;--c2:#52525b;--c3:#d4d4d8"></button>
+        </div></div>
+        <div class="pp-row"><span>Scrubber</span><div class="seg" id="ppProgress"><button data-v="line">Line</button><button data-v="thick">Thick</button><button data-v="wave">Wave</button></div></div>
+        <div class="pp-row"><span>Shape</span><div class="seg" id="ppShape"><button data-v="notch">Notch</button><button data-v="floating">Floating</button></div></div>
+        <div class="pp-row"><span>Size</span><div class="seg" id="ppSize"><button data-v="0.9">Compact</button><button data-v="1">Normal</button><button data-v="1.15">Large</button></div></div>
+        <div class="pp-row"><span>Accent</span><label class="toggle small"><input type="checkbox" id="ppArtAccent" /><i></i>Match album art</label></div>
+      </div>
+      <div class="alerts-panel hidden" id="alertsPanel">
+        <div class="row-title"><b>Notifications</b><span><button class="ghost-btn small-btn" id="alertsClear">Clear all</button></span></div>
+        <div class="alerts-list" id="alertsList"></div>
+      </div>
+      <div id="banner" class="hidden"></div>
+
+      <main id="views">
+        <!-- HOME -->
+        <section class="view" data-view="home">
+          <div class="home-grid">
+            <div class="card media-card" id="mediaCard">
+              <div class="media-empty" id="mediaEmpty">
+                <i data-i="music"></i>
+                <div>Nothing playing</div>
+                <small>Play something in Spotify, YouTube, or any app — it shows up here.</small>
+                <div class="media-buttons small">
+                  <button class="icon-btn" data-media="prev"><i data-i="prev"></i></button>
+                  <button class="icon-btn big" data-media="toggle"><i data-i="play"></i></button>
+                  <button class="icon-btn" data-media="next"><i data-i="next"></i></button>
+                </div>
+              </div>
+              <button class="lyrics-btn" id="lyricsBtn" title="Lyrics">Lyrics</button>
+              <div class="lyrics hidden" id="lyricsBox"></div>
+              <div class="media-full hidden" id="mediaFull">
+                <div class="media-top">
+                  <div class="art-wrap"><div class="art" id="mediaArt"></div><span class="art-badge" id="mediaBadge"></span></div>
+                  <div class="media-meta">
+                    <div class="media-app" id="mediaApp"></div>
+                    <div class="media-title" id="mediaTitle"></div>
+                    <div class="media-artist" id="mediaArtist"></div>
+                  </div>
+                  <div class="eq" id="mediaEq"><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress" id="mediaProgress"><div class="progress-fill" id="mediaFill"></div></div>
+                  <div class="times"><span id="mediaPos">0:00</span>
+                    <span class="mini-vol"><button id="miniVolBtn" title="Mute"><i data-i="vol"></i></button><input type="range" id="miniVol" min="0" max="100" value="50" /></span>
+                    <span id="mediaDur">0:00</span></div>
+                </div>
+                <div class="media-buttons">
+                  <button class="icon-btn" data-media="prev"><i data-i="prev"></i></button>
+                  <button class="icon-btn big" data-media="toggle" id="mediaPlayBtn"><i data-i="play"></i></button>
+                  <button class="icon-btn" data-media="next"><i data-i="next"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="home-side">
+              <div class="card clock-card">
+                <div class="clock-row">
+                  <div>
+                    <div class="big-time" id="bigTime"></div>
+                    <div class="big-date" id="bigDate"></div>
+                  </div>
+                  <button class="weather" id="weatherBox" title="Weather"></button>
+                </div>
+                <div class="forecast" id="forecast"></div>
+                <div class="agent-chips" id="agentChips"></div>
+              </div>
+              <div class="card stats-card">
+                <div class="stat"><span>CPU</span><div class="bar"><div id="cpuBar"></div></div><b id="cpuVal">–</b></div>
+                <div class="stat"><span>RAM</span><div class="bar"><div id="ramBar"></div></div><b id="ramVal">–</b></div>
+                <div class="stat"><span>Battery</span><div class="bar"><div id="batBar"></div></div><b id="batVal">–</b></div>
+                <div class="stat-foot"><span id="upVal"></span><span id="nextReminder"></span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CLIPBOARD -->
+        <section class="view" data-view="clipboard">
+          <div class="view-head">
+            <input id="clipSearch" class="input" placeholder="Search clipboard…" />
+            <div class="seg" id="clipFilter">
+              <button data-f="all" class="on">All</button>
+              <button data-f="text">Text</button>
+              <button data-f="link">Links</button>
+              <button data-f="image">Images</button>
+              <button data-f="file">Files</button>
+              <button data-f="pinned">Pinned</button>
+            </div>
+            <button class="ghost-btn" id="clipClear" title="Clear unpinned">Clear</button>
+          </div>
+          <div class="clip-list" id="clipList"></div>
+        </section>
+
+        <!-- SHELF -->
+        <section class="view" data-view="shelf">
+          <div class="view-head">
+            <div class="head-title">File shelf <small class="muted">Drop files on the island, drag them out anywhere</small></div>
+            <button class="ghost-btn" id="shelfPhone" title="Download the shelf files on your phone">Send to phone</button>
+            <button class="ghost-btn" id="shelfDragAll" draggable="true" title="Drag all files out">Drag all</button>
+            <button class="ghost-btn" id="shelfClear">Clear</button>
+          </div>
+          <div class="shelf" id="shelf">
+            <div class="drop-hint" id="dropHint"><i data-i="tray"></i><div>Drop files here</div><small>They stay on your PC — the shelf only keeps a link to them.</small></div>
+          </div>
+          <div class="overlay hidden" id="phoneShare">
+            <div class="card qr-card">
+              <img id="phoneShareQr" alt="QR code" />
+              <div>
+                <div class="card-title">Scan with your phone</div>
+                <div class="muted small">Your phone must be on the same Wi-Fi. It can download the shelf files while this code is open (10 minutes at most). Nothing is uploaded anywhere.</div>
+                <div class="mono small" id="phoneShareUrl"></div>
+                <button class="primary-btn" id="phoneShareClose" style="margin-top:10px">Done — stop sharing</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- REMINDERS + TIMER -->
+        <section class="view" data-view="reminders">
+          <div class="rem-grid">
+            <div class="card">
+              <div class="card-title">New reminder</div>
+              <input id="remText" class="input" placeholder="Remind me to…" maxlength="200" />
+              <div class="chips" id="remQuick">
+                <button data-in="5">5 min</button>
+                <button data-in="15">15 min</button>
+                <button data-in="30">30 min</button>
+                <button data-in="60">1 hour</button>
+                <button data-at="tonight">Tonight 8 PM</button>
+                <button data-at="tomorrow">Tomorrow 9 AM</button>
+              </div>
+              <div class="row">
+                <input id="remWhen" type="datetime-local" class="input" />
+                <select id="remRepeat" class="input">
+                  <option value="none">Once</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                </select>
+                <button class="primary-btn" id="remAdd">Add</button>
+              </div>
+              <div class="rem-list" id="remList"></div>
+            </div>
+            <div class="card timer-card">
+              <div class="card-title">Timer</div>
+              <div class="timer-display" id="timerDisplay">05:00</div>
+              <div class="chips" id="timerPresets">
+                <button data-m="1">1</button><button data-m="5">5</button><button data-m="10">10</button>
+                <button data-m="15">15</button><button data-m="25">25</button><button data-m="45">45</button>
+              </div>
+              <div class="row">
+                <input id="timerCustom" class="input" type="number" min="1" max="600" placeholder="min" />
+                <button class="primary-btn" id="timerStart">Start</button>
+                <button class="ghost-btn" id="timerReset">Reset</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTROLS -->
+        <section class="view" data-view="controls">
+          <div class="cc">
+            <div class="cc-sliders">
+              <label class="vs" id="brightRow" title="Brightness">
+                <input type="range" id="brightSlider" min="0" max="100" value="50" />
+                <b class="vs-val" id="brightVal">–</b>
+                <i class="vs-ic" data-i="sun"></i>
+              </label>
+              <div class="vs vs-none" id="noBright"><i data-i="sun"></i><small>No brightness control on this display</small></div>
+              <label class="vs" title="Volume">
+                <input type="range" id="volSlider" min="0" max="100" value="50" />
+                <b class="vs-val" id="volVal">–</b>
+                <i class="vs-ic" id="volIc" data-i="vol"></i>
+              </label>
+            </div>
+            <div class="cc-tiles">
+              <button class="qt" id="qtWifi"><i data-i="wifi"></i><span><b>Wi-Fi</b><small id="qtWifiS">–</small></span></button>
+              <button class="qt" id="qtBt"><i data-i="bt"></i><span><b>Bluetooth</b><small id="qtBtS">–</small></span></button>
+              <button class="qt" data-uri="ms-settings:nightlight"><i data-i="moon"></i><span><b>Night light</b><small>Settings</small></span></button>
+              <button class="qt" id="volMute" title="Mute speakers"><i data-i="vol"></i><span><b>Mute</b><small id="muteS">Sound on</small></span></button>
+              <button class="qt" data-uri="ms-settings:quiethours"><i data-i="focus"></i><span><b>Focus</b><small>Settings</small></span></button>
+              <button class="qt" id="micCard"><i id="micBtn" data-i="mic"></i><span><b id="micLabel">Mic on</b><small>Ctrl+Alt+M</small></span></button>
+              <div class="qt cc-batt"><i data-i="battery"></i><span><b id="ccBatt">–</b><small id="ccBattS">Battery</small></span></div>
+              <div class="qt power cc-power"><span class="seg" id="qtPower"><button data-v="eff">Efficiency</button><button data-v="bal">Balanced</button><button data-v="perf">Performance</button></span></div>
+            </div>
+          </div>
+        </section>
+
+
+
+        <!-- CALLS -->
+        <section class="view" data-view="calls">
+          <div class="calls-grid">
+            <div class="card call-mic">
+              <button class="big-mic" id="callMic"><i data-i="mic"></i></button>
+              <b id="callMicLabel">Live</b>
+              <small class="muted" id="callMicSub">Click to mute · Ctrl+Alt+M</small>
+            </div>
+            <div class="call-side">
+              <div class="call-head">
+                <span class="call-time" id="callTime">0:00</span>
+                <span class="call-badge" id="callBadge">No call</span>
+                <span class="muted small" id="callApp"></span>
+              </div>
+              <div class="dev-row card">
+                <i data-i="headphones"></i>
+                <select class="input dev-select" id="devOut"></select>
+                <div class="meter-fill" id="spkMeter"></div>
+                <button class="ghost-btn small-btn" id="testSpk">Test</button>
+              </div>
+              <div class="dev-row card">
+                <i data-i="mic"></i>
+                <select class="input dev-select" id="devIn"></select>
+                <div class="meter-fill" id="micMeter"></div>
+                <button class="ghost-btn small-btn" id="testMic">Test</button>
+              </div>
+              <button class="ghost-btn cam-btn" id="camBtn"><i data-i="camera"></i> Check camera</button>
+            </div>
+          </div>
+          <div class="overlay hidden" id="camOverlay">
+            <div class="card cam-card">
+              <video id="camVideo" autoplay muted playsinline></video>
+              <div class="row"><span class="muted small grow" id="camName">Camera</span><button class="primary-btn" id="camClose">Done</button></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAUNCHER -->
+        <section class="view" data-view="launcher">
+          <div class="view-head">
+            <div class="search-box"><i data-i="search"></i><input id="appSearch" class="input" placeholder="Search apps…" autocomplete="off" /></div>
+            <button class="ghost-btn" id="appRefresh" title="Reload the app list">Refresh</button>
+          </div>
+          <div class="app-grid" id="appGrid"><div class="muted small">Loading your apps…</div></div>
+        </section>
+
+        <!-- FOCUS -->
+        <section class="view" data-view="focus">
+          <div class="focus-grid">
+            <div class="card focus-main">
+              <div class="focus-ring" id="focusRing">
+                <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="prog" id="focusProg"/></svg>
+                <div class="focus-center"><b id="focusTime">25:00</b><small id="focusState">Ready to focus</small></div>
+              </div>
+              <div class="chips" id="focusPresets"><button data-m="15">15</button><button data-m="25">25</button><button data-m="50">50</button><button data-m="90">90</button></div>
+              <div class="row" style="justify-content:center">
+                <button class="primary-btn" id="focusStart">Start focus</button>
+                <button class="ghost-btn" id="focusStop">End</button>
+              </div>
+            </div>
+            <div class="focus-side">
+              <div class="card">
+                <div class="card-title">Today</div>
+                <div class="focus-stats"><div><b id="fsToday">0m</b><small>focused</small></div><div><b id="fsSessions">0</b><small>sessions</small></div><div><b id="fsStreak">0</b><small>day streak</small></div></div>
+                <div class="week" id="fsWeek"></div>
+              </div>
+              <div class="card">
+                <label class="toggle"><input type="checkbox" id="focusDnd" /><i></i>Do not disturb while focusing</label>
+                <div class="muted small" style="margin-top:6px">Island alerts wait in the bell until you're done. Breaks of <span id="fsBreak">5</span> min start automatically.</div>
+                <button class="ghost-btn small-btn" id="winFocus" style="margin-top:8px">Windows Focus settings</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- AGENTS -->
+        <section class="view" data-view="agents">
+          <div class="agent-grid" id="agentGrid"></div>
+          <div class="usage-grid">
+            <div class="card usage" id="usageClaude"></div>
+            <div class="card usage" id="usageCodex"></div>
+          </div>
+          <div class="card agent-setup">
+            <div class="setup-row">
+              <div><b>Claude Code</b> <span class="muted small" id="claudeSetupState"></span><div class="muted small">Adds hooks to your Claude Code settings so the island knows when Claude is working, needs you, or is done. A backup is saved first.</div></div>
+              <button class="ghost-btn" id="claudeSetupBtn">Connect</button>
+            </div>
+            <div class="setup-row">
+              <div><b>Codex</b> <span class="muted small" id="codexSetupState"></span><div class="muted small">Adds a <code>notify</code> line to your Codex config so the island knows when a turn finishes.</div></div>
+              <button class="ghost-btn" id="codexSetupBtn">Connect</button>
+            </div>
+            <div class="setup-row">
+              <div><b>Anything else</b><div class="muted small">Antigravity, Gemini CLI, Hermes and Cursor show as running automatically. Any script or agent can report its status:</div><code class="cmd-line" id="genericCmd"></code></div>
+              <button class="ghost-btn" id="genericCopy">Copy</button>
+            </div>
+            <div class="muted small" id="agentSetupMsg"></div>
+          </div>
+        </section>
+
+        <!-- PHONE DECK -->
+        <section class="view" data-view="deck">
+          <div class="deck-grid">
+            <div class="card deck-main">
+              <div class="setup-row">
+                <div><b>Phone deck</b><div class="muted small">Use your phone as a trackpad, keyboard, music remote and app launcher. Same Wi-Fi only. Nothing to install on the phone.</div></div>
+                <label class="toggle"><input type="checkbox" id="deckToggle" /><i></i></label>
+              </div>
+              <div class="deck-pair hidden" id="deckPair">
+                <img id="deckQr" alt="QR code" />
+                <div>
+                  <div class="card-title">Scan to pair a phone</div>
+                  <div class="muted small">You'll be asked to approve each new phone here. The code works once.</div>
+                  <div class="mono small" id="deckUrl"></div>
+                  <button class="ghost-btn" id="deckNewCode" style="margin-top:8px">New code</button>
+                </div>
+              </div>
+              <div class="muted small" id="deckMsg"></div>
+            </div>
+            <div class="deck-side">
+              <div class="card">
+                <div class="card-title">Paired phones</div>
+                <div id="deckDevices" class="list"></div>
+              </div>
+              <div class="card pinned-card">
+                <div class="card-title row-title">Pinned apps <button class="ghost-btn small-btn" id="pinnedAdd">+ Add app</button></div>
+                <div id="pinnedList" class="list"></div>
+                <div class="muted small">Shown in the phone's app launcher and on the taskbar.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STREAM -->
+        <section class="view" data-view="stream">
+          <div class="stream-grid">
+            <div class="card stream-cfg">
+              <label class="field"><span>Twitch channel <em id="twState"></em></span><input class="input" id="twInput" placeholder="channel name" /></label>
+              <label class="field"><span>YouTube live <em id="ytState"></em></span><input class="input" id="ytInput" placeholder="live video link, or channel ID (UC…)" /></label>
+              <label class="field"><span>YouTube API key</span><input class="input" id="ytKey" type="password" placeholder="from Google Cloud Console (YouTube Data API v3)" /></label>
+              <div class="field">
+                <span>OBS <em id="obsState"></em></span>
+                <div class="row" style="margin:0">
+                  <label class="toggle"><input type="checkbox" id="obsOn" /><i></i></label>
+                  <input class="input" id="obsHost" placeholder="127.0.0.1" style="flex:2" />
+                  <input class="input" id="obsPort" placeholder="4455" style="flex:1" />
+                  <input class="input" id="obsPass" type="password" placeholder="password" style="flex:2" />
+                </div>
+              </div>
+              <div class="row">
+                <button class="primary-btn" id="streamSave">Save &amp; connect</button>
+                <button class="ghost-btn" id="obsRecBtn">● Record</button>
+              </div>
+            </div>
+            <div class="card chat-preview">
+              <div class="card-title row-title">Live chat <span><button class="ghost-btn small-btn" id="chatDrawerBtn">Open drawer</button></span></div>
+              <div class="chat-list" id="chatList"><div class="muted small">Messages appear here once a channel is connected.</div></div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- CALENDAR -->
+        <section class="view" data-view="calendar">
+          <div class="cal-grid">
+            <div class="card cal-month">
+              <div class="row-title"><b id="calTitle"></b><span><button class="ghost-btn small-btn" id="calPrev">‹</button> <button class="ghost-btn small-btn" id="calToday">Today</button> <button class="ghost-btn small-btn" id="calNext">›</button></span></div>
+              <div class="month" id="calMonth"></div>
+              <div class="feeds">
+                <div class="feed-list" id="feedList"></div>
+                <div class="row" style="margin-top:6px">
+                  <input class="input" id="feedUrl" placeholder="Add a calendar: paste its iCal (.ics) link" />
+                  <button class="ghost-btn small-btn" id="feedAdd">Add</button>
+                </div>
+              </div>
+            </div>
+            <div class="card cal-day">
+              <b id="dayTitle"></b>
+              <div class="day-list" id="dayList"></div>
+              <div class="add-event">
+                <div class="row">
+                  <input class="input" id="evTitle" placeholder="New event on this day" maxlength="200" />
+                  <select class="input" id="evRepeat" style="flex:0 0 92px"><option value="none">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select>
+                </div>
+                <div class="row">
+                  <input class="input" id="evStart" type="time" value="10:00" />
+                  <span class="muted">to</span>
+                  <input class="input" id="evEnd" type="time" value="11:00" />
+                  <button class="primary-btn" id="evAdd">Add</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- WEB DRAWER -->
+        <section class="view" data-view="web">
+          <div class="web-grid">
+            <div class="card">
+              <div class="card-title">Pinned sites</div>
+              <div class="muted small">They open in a drawer under the island, even over games. Logins are remembered. Ctrl+Alt+W opens it.</div>
+              <div class="list" id="webList" style="margin-top:10px"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Add a site</div>
+              <input class="input" id="webName" placeholder="Name (optional)" style="width:100%" />
+              <div class="row"><input class="input" id="webUrl" placeholder="web address, e.g. web.whatsapp.com" /><button class="primary-btn" id="webAdd">Add</button></div>
+              <div class="muted small" style="margin-top:12px">Quick add</div>
+              <div class="chips" id="webQuick">
+                <button data-u="https://web.whatsapp.com" data-n="WhatsApp">WhatsApp</button>
+                <button data-u="https://chatgpt.com" data-n="ChatGPT">ChatGPT</button>
+                <button data-u="https://claude.ai" data-n="Claude">Claude</button>
+                <button data-u="https://music.youtube.com" data-n="YT Music">YouTube Music</button>
+                <button data-u="https://mail.google.com" data-n="Gmail">Gmail</button>
+                <button data-u="https://calendar.google.com" data-n="Calendar">Google Calendar</button>
+                <button data-u="https://www.notion.so" data-n="Notion">Notion</button>
+                <button data-u="https://translate.google.com" data-n="Translate">Translate</button>
+              </div>
+              <button class="ghost-btn" id="webOpen" style="margin-top:12px">Open drawer</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- DESKTOP -->
+        <section class="view" data-view="desktop">
+          <div class="desk-grid">
+            <div class="card">
+              <div class="card-title">Desktop widgets</div>
+              <div class="widget-gallery" id="widgetGallery"></div>
+              <div class="muted small" style="margin:8px 0 4px">On your desktop · drag to move, right-click for options</div>
+              <div class="list" id="widgetList"></div>
+            </div>
+            <div class="desk-side">
+              <div class="card">
+                <div class="setup-row"><b>Live wallpaper</b><label class="toggle"><input type="checkbox" id="wpOn" /><i></i></label></div>
+                <div class="row" style="margin-top:6px"><span class="muted small grow" id="wpFile">No video chosen</span><button class="ghost-btn small-btn" id="wpBrowse">Choose video…</button></div>
+                <div class="row" style="margin-top:6px">
+                  <div class="seg" id="wpFit"><button data-v="cover">Fill</button><button data-v="contain">Fit</button><button data-v="fill">Stretch</button></div>
+                  <label class="toggle small"><input type="checkbox" id="wpSound" /><i></i>Sound</label>
+                  <label class="toggle small"><input type="checkbox" id="wpBattery" /><i></i>Battery saver</label>
+                </div>
+                <div class="muted small" id="wpMsg" style="margin-top:4px">MP4 or WebM videos, or GIFs. Pauses during fullscreen apps.</div>
+              </div>
+              <div class="card">
+                <div class="setup-row"><b>Taskbar</b><label class="toggle"><input type="checkbox" id="tbOn" /><i></i>Replace</label></div>
+                <div class="row" style="margin-top:6px">
+                  <div class="seg" id="tbStyle"><button data-v="dock">Dock (Mac)</button><button data-v="notch">Notch</button><button data-v="full">Full bar</button></div>
+                  <label class="toggle small"><input type="checkbox" id="tbMagnify" /><i></i>Magnify</label>
+                </div>
+                <div class="row dock-opts" style="margin-top:6px">
+                  <div class="seg" id="tbPos"><button data-v="left">Left</button><button data-v="bottom">Bottom</button><button data-v="right">Right</button></div>
+                  <div class="seg" id="tbAuto" title="Hide the Dock"><button data-v="off" title="Always show the Dock">Show</button><button data-v="smart" title="Slide away while an app is in use; pull it back at the screen edge">Smart</button><button data-v="on" title="Always hidden until the mouse reaches the edge">Hide</button></div>
+                </div>
+                <div class="setup-row" style="margin-top:8px"><span><b>Menu bar</b> <span class="muted small">macOS-style bar across the top</span></span><label class="toggle"><input type="checkbox" id="mbOn" /><i></i></label></div>
+                <div class="muted small" style="margin-top:4px">Ctrl+Alt+T brings the Windows taskbar back at any time.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="view" data-view="settings">
+          <div class="settings">
+            <div class="set-row"><span>Theme</span>
+<div class="seg wrap" id="setTheme"><button data-v="glass">Glass</button><button data-v="acrylic">Acrylic</button><button data-v="candy">Candy glass</button><button data-v="liquid">Liquid glass</button><button data-v="rose">Rosé</button><button data-v="lavender">Lavender</button><button data-v="peach">Peach</button><button data-v="sakura">Sakura</button><button data-v="black">Black</button><button data-v="pureblack">Pure black</button><button data-v="purewhite">Pure white</button><button data-v="graphite">Graphite</button><button data-v="midnight">Midnight</button></div>
+            </div>
+            <div class="set-row"><span>Placement</span>
+              <div class="seg" id="setStyle"><button data-v="notch">Notch (top edge)</button><button data-v="floating">Floating</button></div>
+            </div>
+            <div class="set-row tabs-row"><span>Tabs</span><div class="tab-toggles" id="tabToggles"></div></div>
+            <div class="set-row"><span>Glass backdrop</span>
+              <span class="muted small grow" id="glassSrc">Your Windows wallpaper</span>
+              <button class="ghost-btn small-btn" id="glassChoose">Choose image…</button>
+              <button class="ghost-btn small-btn" id="glassReset">Use wallpaper</button>
+            </div>
+            <div class="set-row"><span>Position</span>
+              <div class="seg" id="setPlace"><button data-v="top">Top</button><button data-v="left">Left side</button><button data-v="right">Right side</button></div>
+              <div class="seg" id="setDisplay"><button data-v="primary">Main screen</button><button data-v="mouse">Follow mouse</button><button data-v="every">Every display</button></div>
+            </div>
+            <div class="set-row"><span>Accent</span><div class="swatches" id="setAccent"></div></div>
+            <div class="set-row"><span>Clock</span>
+              <label class="toggle"><input type="checkbox" id="set24h" /><i></i>24-hour</label>
+              <label class="toggle"><input type="checkbox" id="setSecs" /><i></i>Seconds</label>
+            </div>
+            <div class="set-row"><span>Open on hover after</span><input type="range" id="setHover" min="0" max="800" step="20" /><b id="setHoverVal"></b></div>
+            <div class="set-row"><span>Weather</span>
+              <div class="weather-set">
+                <input class="input" id="setCity" placeholder="Search your city…" />
+                <div class="city-results hidden" id="cityResults"></div>
+              </div>
+              <div class="seg" id="setUnits"><button data-v="celsius">°C</button><button data-v="fahrenheit">°F</button></div>
+            </div>
+            <div class="set-row"><span>Game strip</span>
+              <div class="seg" id="setGameMode"><button data-v="off">Off</button><button data-v="auto">Auto (fullscreen)</button><button data-v="always">Always</button></div>
+              <div class="seg" id="setGamePos"><button data-v="top-left">Left</button><button data-v="top-center">Notch</button><button data-v="top-right">Right</button></div>
+            </div>
+            <div class="set-row"><span>FPS (PresentMon)</span>
+              <span class="muted small grow" id="pmPath">Not set — FPS hidden</span>
+              <button class="ghost-btn small-btn" id="pmBrowse">Choose…</button>
+            </div>
+            <div class="set-row"><span>Taskbar</span>
+              <label class="toggle"><input type="checkbox" id="setTaskbar" /><i></i>Replace the Windows taskbar</label>
+              <small class="muted">Ctrl+Alt+T toggles · restored on quit</small>
+            </div>
+            <div class="set-row"><span>Lyrics</span><label class="toggle"><input type="checkbox" id="setLyricsPill" /><i></i>Show the current line in the pill while music plays</label></div>
+            <div class="set-row"><span>Calendar alerts</span><select class="input" id="setRemind"><option value="0">At start time</option><option value="5">5 min before</option><option value="10">10 min before</option><option value="15">15 min before</option><option value="30">30 min before</option></select></div>
+            <div class="set-row"><span>AI agent alerts</span><label class="toggle"><input type="checkbox" id="setAgentNotify" /><i></i>Windows notification too</label></div>
+            <div class="set-row"><span>Clipboard history</span><label class="toggle"><input type="checkbox" id="setClip" /><i></i>Record (stays on this PC)</label></div>
+            <div class="set-row"><span>Startup</span><label class="toggle"><input type="checkbox" id="setLogin" /><i></i>Launch at login</label></div>
+            <div class="set-row shortcuts"><span>Shortcuts</span>
+              <div class="kbd-grid"><span><kbd>Ctrl+Alt+Space</kbd>Open / close</span><span><kbd>Ctrl+Alt+V</kbd>Clipboard</span><span><kbd>Ctrl+Alt+M</kbd>Mic mute</span><span><kbd>Ctrl+Alt+H</kbd>Hide island</span><span><kbd>Ctrl+Alt+G</kbd>Game strip</span><span><kbd>Ctrl+Alt+T</kbd>Taskbar</span><span><kbd>Ctrl+Alt+C</kbd>Chat drawer</span><span><kbd>Ctrl+Alt+W</kbd>Web drawer</span></div>
+            </div>
+            <div class="set-row"><span></span><button class="ghost-btn danger" id="quitBtn">Quit Notcher</button><small class="muted" id="verText"></small></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="glass.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

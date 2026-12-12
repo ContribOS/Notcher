@@ -1,0 +1,45 @@
+/* Notcher — shared glass design tokens (used by every window) */
+:root {
+  --g-fill: rgba(255, 255, 255, 0.10);
+  --g-fill-2: rgba(255, 255, 255, 0.16);
+  --g-fill-hover: rgba(255, 255, 255, 0.18);
+  --g-stroke: rgba(255, 255, 255, 0.24);
+  --g-stroke-soft: rgba(255, 255, 255, 0.14);
+  --g-hi: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --g-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  --g-blur: blur(22px) saturate(170%);
+  --g-text: #ffffff;
+  --g-muted: rgba(255, 255, 255, 0.72);
+  --g-glow: #a78bfa;
+  --a1: #38bdf8; --a2: #34d399; --a3: #818cf8;
+}
+/* wallpaper-behind-the-window layer (see glass.js) */
+.wallglass {
+  position: absolute; inset: -48px; z-index: 0; pointer-events: none; background-repeat: no-repeat;
+  background-color: #2b2b3a;
+  filter: blur(26px) saturate(1.5) brightness(0.92);
+  transform: translateZ(0);
+}
+.wallglass + .veil { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 45%, rgba(0, 0, 0, 0.18)); }
+/* aurora: soft moving colour blobs */
+.aurora { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none;
+  background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--a1) 55%, #0b0b14), transparent 60%),
+              radial-gradient(120% 120% at 100% 100%, color-mix(in srgb, var(--a3) 55%, #0b0b14), transparent 60%), #10101a;
+  transition: --a1 1s, --a2 1s, --a3 1s; }
+.aurora i { position: absolute; border-radius: 50%; filter: blur(46px); opacity: 0.85; mix-blend-mode: screen; }
+.aurora .b1 { width: 55%; height: 75%; left: -8%; top: -18%; background: var(--a1); animation: drift1 26s ease-in-out infinite alternate; }
+.aurora .b2 { width: 50%; height: 70%; right: -10%; top: -10%; background: var(--a2); animation: drift2 31s ease-in-out infinite alternate; }
+.aurora .b3 { width: 60%; height: 70%; left: 22%; bottom: -35%; background: var(--a3); animation: drift3 35s ease-in-out infinite alternate; }
+.aurora .b4 { width: 30%; height: 40%; right: 18%; bottom: 5%; background: color-mix(in srgb, var(--a1) 50%, var(--a2)); opacity: 0.55; animation: drift2 24s ease-in-out infinite alternate-reverse; }
+.aurora::after { content: ""; position: absolute; inset: 0; background: rgba(8, 8, 16, 0.28); }
+@keyframes drift1 { to { transform: translate(18%, 12%) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-16%, 18%) scale(0.9); } }
+@keyframes drift3 { to { transform: translate(10%, -14%) scale(1.1); } }
+@property --a1 { syntax: "<color>"; inherits: true; initial-value: #38bdf8; }
+@property --a2 { syntax: "<color>"; inherits: true; initial-value: #34d399; }
+@property --a3 { syntax: "<color>"; inherits: true; initial-value: #818cf8; }
+
+/* performance: blurred blobs get their own GPU layer and are only animated while visible */
+.aurora i { mix-blend-mode: normal; will-change: transform; filter: blur(40px); opacity: 0.75; }
+#island:not(.expanded):not(.toast) .aurora i, body.still .aurora i { animation-play-state: paused; }
